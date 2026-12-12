@@ -8,11 +8,16 @@
     <li>/</li>
     <li>1.4</li>
   </v1.4>
-  <!-- Current uses the Assemblies folder -->
   <v1.5>
     <li>/</li>
+    <li>1.5</li>
   </v1.5>
   <v1.6>
     <li>/</li>
+    <li>1.5</li>
   </v1.6>
+  <!-- Current uses the Assemblies folder -->
+  <v1.7>
+    <li>/</li>
+  </v1.7>
 </loadFolders>
