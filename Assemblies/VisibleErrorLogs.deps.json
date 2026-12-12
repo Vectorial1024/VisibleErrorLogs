@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "VisibleErrorLogs/1.0.0": {
+        "runtime": {
+          "VisibleErrorLogs.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "VisibleErrorLogs/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
