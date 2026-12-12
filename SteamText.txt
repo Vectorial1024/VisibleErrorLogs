@@ -20,6 +20,8 @@ Seeing the error message printed can be a helpful thing, especially when you enc
 
 This mod works very well with e.g. Mod Error Checker https://steamcommunity.com/sharedfiles/filedetails/?id=2877266511 for dealing with mod errors on game startup. 
 
+Note that vanilla game will always show the debug log at title screen when an error message is printed during startup (dev mode or not). This mod is more about detecting in-game errors that often go unnoticed, e.g. unexplained sudden severe FPS/TPS drop ("lag") often caused by excessive repeating error messages.
+
 [h1]Should I Use This Mod?[/h1]
 You should think about your "debugging policy".
 
