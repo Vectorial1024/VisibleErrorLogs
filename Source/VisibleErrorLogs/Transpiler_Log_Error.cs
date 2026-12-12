@@ -41,6 +41,8 @@ namespace VisibleErrorLogs
             /*
              * Swap out whatever value we started with and replace it with a true, and then restore the value.
              * Thanks to Ludeon for extracting the workflow to a dedicated method, making modification significantly easier.
+             * 
+             * No risk of race condition because all logging methods are wrapped with a common lock.
              */
             bool tempState = Log.openOnMessage;
             Log.openOnMessage = true;
