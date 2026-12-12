@@ -1,37 +1,51 @@
 ﻿using HarmonyLib;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Reflection.Emit;
 using Verse;
+using Verse.AI.Group;
 
 namespace VisibleErrorLogs
 {
     [HarmonyPatch(typeof(Log))]
-    // target the specific method to handle 1.3 and 1.4 old code having overloaded but deprecated methods
-    [HarmonyPatch(nameof(Log.Error), typeof(string))]
+    [HarmonyPatch(nameof(Log.Error))]
     internal class Transpiler_Log_Error
     {
+        internal static MethodInfo PostMessageMethod;
+
+        [HarmonyPrepare]
+        public static void DetectPostMessage()
+        {
+            PostMessageMethod = AccessTools.Method(typeof(Log), "PostMessage");
+        }
+
         [HarmonyTranspiler]
         public static IEnumerable<CodeInstruction> TranspileMethod(IEnumerable<CodeInstruction> instructions)
         {
             /*
-             * Patch the method, so that the conditional that wraps TryOpenLogWindow() is removed
+             * Patch the method, so that we call a manually-crafted wrapper that wraps over the internal PostMessage method
              * 
-             * There is only 1 occurence of TryOpenLogWindow(), and also only 1 occurence of the related checking
-             * 
-             * This related checking occurs right after a function call, which is also occuring only 1 time in the entire function
+             * There is only 1 occurence of PostMessage()
              */
             return new CodeMatcher(instructions)
                 .MatchStartForward(
                     new CodeMatch(OpCodes.Call, AccessTools.Method(typeof(Log), "PostMessage"))
-                ) // in a cursed approach, find the conditional, and NOP it, thus unwrapping the inner side
-                .Advance(1)
-                // then set NOP 4 times
-                .SetAndAdvance(OpCodes.Nop, null)
-                .SetAndAdvance(OpCodes.Nop, null)
-                .SetAndAdvance(OpCodes.Nop, null)
-                .SetAndAdvance(OpCodes.Nop, null)
+                ) // find the call to PostMessage
+                .SetOperandAndAdvance(AccessTools.Method(typeof(Transpiler_Log_Error), nameof(PostMessageButForcedDisplay)))
                 // finish
                 .InstructionEnumeration();
+        }
+
+        internal static void PostMessageButForcedDisplay()
+        {
+            /*
+             * Swap out whatever value we started with and replace it with a true, and then restore the value.
+             * Thanks to Ludeon for extracting the workflow to a dedicated method, making modification significantly easier.
+             */
+            bool tempState = Log.openOnMessage;
+            Log.openOnMessage = true;
+            PostMessageMethod.Invoke(null, []);
+            Log.openOnMessage = tempState;
         }
     }
 }
